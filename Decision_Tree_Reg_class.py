@@ -1,3 +1,6 @@
+import sys
+import os
+from contextlib import redirect_stdout 
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -246,7 +249,7 @@ class DecisionTreeBase:
         # Display comprehensive results
         if len(self.results) == 0:
             raise ValueError(
-                "No results available. Run train_with_cross_validation first.")
+                "No results available.")
 
         results_df = pd.DataFrame(self.results).T
         results_df.index.name = 'ccp_alpha'
@@ -277,15 +280,14 @@ class DecisionTreeBase:
         # Try to print a few common metrics if present
         if 'test_rmse' in self.results[best_alpha]:
             print(f"Test RMSE: ${self.results[best_alpha]['test_rmse']:,.2f}")
-        if 'test_mae' in self.results[best_alpha]:
             print(f"Test MAE: ${self.results[best_alpha]['test_mae']:,.2f}")
-        if 'test_r2' in self.results[best_alpha]:
             print(f"Test R²: {self.results[best_alpha]['test_r2']:.4f}")
         if 'test_accuracy' in self.results[best_alpha]:
-            print(
-                f"Test Accuracy: {self.results[best_alpha]['test_accuracy']:.4f}")
-        if 'test_f1' in self.results[best_alpha]:
+            print(f"Test Accuracy: {self.results[best_alpha]['test_accuracy']:.4f}")
             print(f"Test F1: {self.results[best_alpha]['test_f1']:.4f}")
+            print(f"Test Precision: {self.results[best_alpha]['test_precision']:.4f}")
+            print(f"Test Recall: {self.results[best_alpha]['test_recall']:.4f}")
+
 
         return results_df
 
@@ -316,20 +318,20 @@ class DecisionTreeClassifierModel(DecisionTreeBase):
         parent_entropy = self.calculate_entropy(y)
 
         # Create left and right splits
-        left_mask = X_col <= threshold
-        right_mask = ~left_mask
+        left_split = X_col <= threshold
+        right_split = ~left_split
 
         # Handle edge case: no split occurs
-        if left_mask.sum() == 0 or right_mask.sum() == 0:
+        if left_split.sum() == 0 or right_split.sum() == 0:
             return 0
 
         n = len(y)
-        n_left = left_mask.sum()
-        n_right = right_mask.sum()
+        n_left = left_split.sum()
+        n_right = right_split.sum()
 
         # Calculate weighted entropy of children
-        entropy_left = self.calculate_entropy(y[left_mask])
-        entropy_right = self.calculate_entropy(y[right_mask])
+        entropy_left = self.calculate_entropy(y[left_split])
+        entropy_right = self.calculate_entropy(y[right_split])
 
         weighted_entropy = (n_left/n) * entropy_left + \
             (n_right/n) * entropy_right
@@ -472,6 +474,56 @@ class DecisionTreeClassifierModel(DecisionTreeBase):
         # Delegate to base implementation using classifier defaults
         return super().display_results_table(metric_key='test_accuracy', higher_is_better=True)
 
+    def plot_results(self):
+        # Plot Accuracy and F1 vs ccp_alpha
+
+        alphas = list(self.results.keys())
+        test_accuracy = [self.results[a]['test_accuracy'] for a in alphas]
+        test_f1 = [self.results[a]['test_f1'] for a in alphas]
+        test_recall = [self.results[a]['test_recall'] for a in alphas]
+        test_precision = [self.results[a]['test_precision'] for a in alphas]
+
+        fig, axes = plt.subplots(1, 4, figsize=(16, 5))
+
+        # Accuracy
+        axes[0].plot(alphas, test_accuracy, marker='o',
+                     linewidth=2, markersize=8, color='#3498db')
+        axes[0].set_xlabel('ccp_alpha', fontweight='bold')
+        axes[0].set_ylabel('Test Accuracy', fontweight='bold')
+        axes[0].set_title('Classifier: Accuracy vs Pruning', fontweight='bold')
+        axes[0].grid(True, alpha=0.3)
+        axes[0].set_xscale('log')
+
+        # F1 Score
+        axes[1].plot(alphas, test_f1, marker='o',
+                     linewidth=2, markersize=8, color='#2ecc71')
+        axes[1].set_xlabel('ccp_alpha', fontweight='bold')
+        axes[1].set_ylabel('Test F1 Score', fontweight='bold')
+        axes[1].set_title('Classifier: F1 Score vs Pruning', fontweight='bold')
+        axes[1].grid(True, alpha=0.3)
+        axes[1].set_xscale('log')
+
+        # Recall
+        axes[2].plot(alphas, test_recall, marker='o',
+                     linewidth=2, markersize=8, color='#e74c3c')
+        axes[2].set_xlabel('ccp_alpha', fontweight='bold')
+        axes[2].set_ylabel('Test Recall', fontweight='bold')
+        axes[2].set_title('Classifier: Recall vs Pruning', fontweight='bold')
+        axes[2].grid(True, alpha=0.3)
+        axes[2].set_xscale('log')
+
+        # Precision
+        axes[3].plot(alphas, test_precision, marker='o',
+                     linewidth=2, markersize=8, color='#f1c40f')
+        axes[3].set_xlabel('ccp_alpha', fontweight='bold')
+        axes[3].set_ylabel('Test Precision', fontweight='bold')
+        axes[3].set_title('Classifier: Precision vs Pruning', fontweight='bold')
+        axes[3].grid(True, alpha=0.3)
+        axes[3].set_xscale('log')
+
+        plt.tight_layout()
+        plt.show()
+
 
 class DecisionTreeRegressorModel(DecisionTreeBase):
     """
@@ -564,7 +616,8 @@ class DecisionTreeRegressorModel(DecisionTreeBase):
 
     def display_results_table(self):
         # Display comprehensive results
-        # Delegate to base implementation using regressor defaults
+
+        # inherit from base with regressor defaults
         return super().display_results_table(metric_key='test_rmse', higher_is_better=False)
 
     def plot_results(self):
@@ -654,6 +707,10 @@ def main():
 
     # Display results
     clf_results_df = classifier.display_results_table()
+
+    # Plot classifier results
+    classifier.plot_results()
+
     # Visualize best classifier tree (saved to file)
     try:
         classifier.visualize_best_tree(
@@ -729,4 +786,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+
+    with open('Decision_Tree_Model_Output.txt', 'w') as f:
+        with redirect_stdout(f):
+            main()

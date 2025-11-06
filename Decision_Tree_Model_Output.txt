@@ -1,0 +1,139 @@
+No missing values detected
+
+Top 5 features by Information Gain:
+  1. age: IG=0.2879, threshold=0.7174
+  2. smoker_yes: IG=0.2433, threshold=0.0000
+  3. bmi: IG=0.0056, threshold=0.3885
+  4. children: IG=0.0021, threshold=0.4000
+  5. region_southwest: IG=0.0006, threshold=0.0000
+
+============================================================
+BEST FIRST SPLIT
+============================================================
+Feature: age
+Threshold: 0.7174
+Information Gain: 0.2879
+Entropy reduction: 28.8%
+
+  Average Test Accuracy: 0.8827 (±0.0091)
+  Average Test F1: 0.8824 (±0.0133)
+  Tree depth: 25 (deeper = more complex)
+  Number of leaves: 151 (more leaves = more specific rules)
+
+  Average Test Accuracy: 0.9028 (±0.0066)
+  Average Test F1: 0.8999 (±0.0113)
+  Tree depth: 10 (deeper = more complex)
+  Number of leaves: 18 (more leaves = more specific rules)
+
+  Average Test Accuracy: 0.9133 (±0.0112)
+  Average Test F1: 0.9087 (±0.0114)
+  Tree depth: 3 (deeper = more complex)
+  Number of leaves: 4 (more leaves = more specific rules)
+
+  Average Test Accuracy: 0.9118 (±0.0099)
+  Average Test F1: 0.9060 (±0.0083)
+  Tree depth: 2 (deeper = more complex)
+  Number of leaves: 3 (more leaves = more specific rules)
+           train_accuracy  test_accuracy  train_precision  test_precision  train_recall  test_recall  train_f1  test_f1  std_accuracy  std_f1
+ccp_alpha                                                                                                                                    
+0.000              0.9989         0.8827           1.0000          0.8806        0.9978       0.8852    0.9989   0.8824        0.0091  0.0133
+0.001              0.9699         0.9028           0.9907          0.9233        0.9489       0.8788    0.9693   0.8999        0.0066  0.0113
+0.010              0.9189         0.9133           0.9609          0.9591        0.8738       0.8640    0.9151   0.9087        0.0112  0.0114
+0.100              0.9157         0.9118           0.9745          0.9708        0.8539       0.8496    0.9101   0.9060        0.0099  0.0083
+
+================================================================================
+BEST MODEL: ccp_alpha = 0.01
+Test Accuracy: 0.9133
+Test F1: 0.9087
+Test Precision: 0.9591
+Test Recall: 0.8640
+
+========================================
+ccp_alpha = 0.0
+========================================
+  Fold 1: RMSE=$6,515, R²=0.7266
+  Fold 2: RMSE=$6,722, R²=0.6839
+  Fold 3: RMSE=$7,138, R²=0.6887
+  Fold 4: RMSE=$6,241, R²=0.6555
+  Fold 5: RMSE=$6,447, R²=0.7346
+
+  Average Test RMSE: $6,612 (±$304)
+  Average Test R²: 0.6979 (±0.0292)
+  Tree depth: 20
+  Number of leaves: 1335
+
+========================================
+ccp_alpha = 0.001
+========================================
+  Fold 1: RMSE=$6,515, R²=0.7266
+  Fold 2: RMSE=$6,722, R²=0.6839
+  Fold 3: RMSE=$7,138, R²=0.6887
+  Fold 4: RMSE=$6,241, R²=0.6555
+  Fold 5: RMSE=$6,447, R²=0.7346
+
+  Average Test RMSE: $6,612 (±$304)
+  Average Test R²: 0.6979 (±0.0292)
+  Tree depth: 20
+  Number of leaves: 1285
+
+========================================
+ccp_alpha = 0.01
+========================================
+  Fold 1: RMSE=$6,515, R²=0.7266
+  Fold 2: RMSE=$6,722, R²=0.6839
+  Fold 3: RMSE=$7,138, R²=0.6887
+  Fold 4: RMSE=$6,241, R²=0.6555
+  Fold 5: RMSE=$6,447, R²=0.7346
+
+  Average Test RMSE: $6,612 (±$304)
+  Average Test R²: 0.6979 (±0.0292)
+  Tree depth: 20
+  Number of leaves: 1221
+
+========================================
+ccp_alpha = 0.1
+========================================
+  Fold 1: RMSE=$6,515, R²=0.7266
+  Fold 2: RMSE=$6,722, R²=0.6839
+  Fold 3: RMSE=$7,138, R²=0.6886
+  Fold 4: RMSE=$6,241, R²=0.6555
+  Fold 5: RMSE=$6,447, R²=0.7346
+
+  Average Test RMSE: $6,613 (±$304)
+  Average Test R²: 0.6979 (±0.0292)
+  Tree depth: 19
+  Number of leaves: 1154
+           train_rmse  test_rmse  train_mae   test_mae  train_r2  test_r2  std_rmse  std_r2
+ccp_alpha                                                                                  
+0.000        334.4139  6612.4588    17.7358  3098.7419     0.999   0.6979  304.3560  0.0292
+0.001        334.4350  6612.4575    17.7589  3098.7449     0.999   0.6979  304.3567  0.0292
+0.010        334.4953  6612.4624    17.8600  3098.7607     0.999   0.6979  304.3598  0.0292
+0.100        334.7073  6612.5202    18.3119  3098.8431     0.999   0.6979  304.3822  0.0292
+
+================================================================================
+BEST MODEL: ccp_alpha = 0.001
+Test RMSE: $6,612.46
+Test MAE: $3,098.74
+Test R²: 0.6979
+
+================================================================================
+CLASSIFIER vs REGRESSOR
+================================================================================
+
+BEST CLASSIFIER (ccp_alpha=0.01):
+  Accuracy: 0.9133
+  Precision: 0.9591
+  Recall: 0.8640
+  F1 Score: 0.9087
+  Tree Depth: 3
+
+BEST REGRESSOR (ccp_alpha=0.001):
+  RMSE: $6,612.46
+  MAE: $3,098.74
+  R² Score: 0.6979
+  Tree Depth: 20
+
+3. MODEL COMPLEXITY:
+   - Classifier depth: 3
+   - Regressor depth: 20
+   - Both require similar complexity to capture patterns
